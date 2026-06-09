@@ -7,12 +7,12 @@
   "dependencies": {
     "aria2": "^4.1.0",
     "async": "^3.2.0",
+    "call-bind-apply-helpers": "1.0.0",
     "crypto-js": "^4.0.0",
     "dateformat": "^3.0.3",
     "download": "^8.0.0",
     "electron-context-menu": "^2.4.0",
     "electron-is-dev": "^1.2.0",
-    "ffmpeg-static": "^4.2.5",
     "fluent-ffmpeg": "^2.1.2",
     "forever-monitor": "^3.0.1",
     "got": "^11.5.0",
@@ -31,13 +31,10 @@
   },
   "scripts": {
     "start": "electron .",
-    "pack-mac": "electron-builder --mac --publish always",
-    "pack-win": "electron-builder --win --publish always",
+    "pack-mac": "electron-builder --mac --publish never",
+    "pack-win": "electron-builder --win --publish never",
     "postinstall": "electron-builder install-app-deps",
-    "pack-linux": "electron-builder --linux --publish always",
-    "windows-latest": "yarn pack-win",
-    "macos-latest": "yarn pack-mac",
-    "ubuntu-latest": "yarn pack-linux"
+    "pack-linux": "electron-builder --linux --publish never"
   },
   "build": {
     "appId": "cn.heisir.m3u8-downloader",
@@ -52,12 +49,10 @@
       "**/*",
       "!dist/*",
       "!.github/*",
+      "!.trae/*",
+      "!.vscode/*",
       "!test/*",
-      "!README.md",
-      "!node_modules/ffmpeg-static/ffmpeg.exe",
-      "!node_modules/ffmpeg-static/ffmpeg",
-      "!node_modules/ffmpeg-static/ffmpeg.ffmpeg",
-      "!resource/aria2/*"
+      "!README.md"
     ],
     "asar": true,
     "win": {
@@ -74,7 +69,6 @@
         }
       ],
       "extraResources": [
-        "node_modules/ffmpeg-static/ffmpeg.exe",
         "resource/aria2/win32/aria2.conf",
         "resource/aria2/win32/aria2c.exe"
       ],
@@ -113,7 +107,6 @@
         }
       ],
       "extraResources": [
-        "node_modules/ffmpeg-static/ffmpeg",
         "resource/aria2/darwin/aria2.conf",
         "resource/aria2/darwin/aria2c"
       ],
@@ -137,7 +130,6 @@
     },
     "linux": {
       "extraResources": [
-        "node_modules/ffmpeg-static/ffmpeg",
         "resource/aria2/linux/aria2.conf",
         "resource/aria2/linux/aria2c"
       ],

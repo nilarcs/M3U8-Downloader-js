@@ -3,4 +3,5 @@ yarn.lock
 yarn-*
 dist/
 .vscode
+.trae/
 package-lock.json

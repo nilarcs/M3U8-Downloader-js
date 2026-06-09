@@ -1,11 +1,14 @@
 "use strict";
 const ffmpeg = require('fluent-ffmpeg');
 const fs = require('fs');
-const { Readable} = require('stream');
+const { Readable } = require('stream');
 const path = require('path');
 const got = require('got');
 const { default: async } = require('async');
-const ffmpegPath = require('ffmpeg-static');
+const { execSync } = require('child_process');
+const ffmpegPath = process.platform === 'win32' 
+  ? execSync('where ffmpeg', { encoding: 'utf-8' }).trim().split('\n')[0]
+  : execSync('which ffmpeg', { encoding: 'utf-8' }).trim();
 
 
 (async ()=>{

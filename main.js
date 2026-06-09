@@ -16,7 +16,6 @@ const package_self = require('./package.json');
 const appInfo = package_self;
 const winston = require('winston');
 const nconf = require('nconf');
-let ffmpegPath = require('ffmpeg-static');
 const contextMenu = require('electron-context-menu');
 const Aria2 = require('aria2');
 const forever = require('forever-monitor');
@@ -26,9 +25,22 @@ const GA4 = require('./GA4');
 
 contextMenu({ showCopyImage: false, showCopyImageAddress: false, showInspectElement: false, showServices: false });
 
-if (!isDev) {
-  ffmpegPath = ffmpegPath.replace('app.asar/', '').replace('app.asar\\', '');
+function findFfmpegPath() {
+  const { execSync } = require('child_process');
+  const platform = process.platform;
+  try {
+    if (platform === 'win32') {
+      return execSync('where ffmpeg', { encoding: 'utf-8' }).trim().split('\n')[0];
+    } else {
+      return execSync('which ffmpeg', { encoding: 'utf-8' }).trim();
+    }
+  } catch (error) {
+    logger.warn('系统未安装 ffmpeg 或未添加到 PATH 环境变量');
+    return '';
+  }
 }
+
+let ffmpegPath = findFfmpegPath();
 
 let isdelts = true;
 let mainWindow = null;
@@ -1271,15 +1283,17 @@ ipcMain.on('delvideo', function (event, id) {
 });
 
 function showDirInExploer(dir) {
-  shell.openExternal(dir).catch((reason) => {
-    logger.error(`openExternal Error:${dir} ${reason}`);
+  shell.openPath(dir).catch((reason) => {
+    logger.error(`openPath Error:${dir} ${reason}`);
 
-    let files = fs.readdirSync(dir);
-    if (files && files.length > 0) {
-      shell.showItemInFolder(path.join(dir, files[0]));
-    }
-    else {
-      shell.showItemInFolder(dir);
+    if (fs.existsSync(dir)) {
+      let files = fs.readdirSync(dir);
+      if (files && files.length > 0) {
+        shell.showItemInFolder(path.join(dir, files[0]));
+      }
+      else {
+        shell.showItemInFolder(dir);
+      }
     }
   });
 }
