@@ -24,12 +24,12 @@ let dateFormat;
 let got;
 let contextMenu;
 
-async function initESMDeps() {
-  dateFormat = (await import('dateformat')).default;
-  got = (await import('got')).default;
-  contextMenu = (await import('electron-context-menu')).default;
+function initDeps() {
+  dateFormat = require('dateformat');
+  got = require('got');
+  contextMenu = require('electron-context-menu');
   contextMenu({ showCopyImage: false, showCopyImageAddress: false, showInspectElement: false, showServices: false });
-  Aria2 = (await import('aria2')).default;
+  Aria2 = require('aria2');
 }
 
 function findFfmpegPath() {
@@ -254,8 +254,8 @@ async function checkUpdate() {
     }
   }
 }
-app.on('ready', async () => {
-  await initESMDeps();
+app.on('ready', () => {
+  initDeps();
 
   createWindow();
   let iconImg = nativeImage.createFromPath(path.join(__dirname, 'resource', 'icon', 'logo.png'));
