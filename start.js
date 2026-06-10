@@ -136,6 +136,9 @@ const _app = new Vue({
     clickClose: function (e) {
       ipcRenderer.send('hide-windows');
     },
+    clickOpenDevTools: function (e) {
+      ipcRenderer.send('open-dev-tools');
+    },
     clickNewTask: function (e) {
       if (!this.config_save_dir) {
         this.tabPane = "setting";

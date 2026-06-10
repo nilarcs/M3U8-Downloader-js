@@ -87,7 +87,7 @@ html,body,#app,#app section,#app section .main{
 }
 
 .systemTool .el-button+.el-button{
-    margin-left: 0 !important;
+    margin-left: 5px !important;
 }
 
 .el-dropdown-link {

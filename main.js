@@ -1,29 +1,36 @@
 const os = require('os')
 const { app, BrowserWindow, Tray, ipcMain, shell, Menu, dialog, nativeImage, session } = require('electron');
-const isDev = require('electron-is-dev');
 const { spawn } = require('child_process');
+const isDev = process.env.NODE_ENV === 'development' || process.defaultApp || /[\\/]electron-prebuilt[\\/]/.test(process.execPath) || /[\\/]electron[\\/]/.test(process.execPath);
 const path = require('path');
 const { Parser } = require('m3u8-parser');
 const fs = require('fs');
 const async = require('async');
-const dateFormat = require('dateformat');
 const download = require('download');
 const crypto = require('crypto');
-const got = require('got');
 const { Readable } = require('stream');
 const ffmpeg = require('fluent-ffmpeg');
 const package_self = require('./package.json');
 const appInfo = package_self;
 const winston = require('winston');
 const nconf = require('nconf');
-const contextMenu = require('electron-context-menu');
-const Aria2 = require('aria2');
 const forever = require('forever-monitor');
+
+let Aria2;
 const { HttpProxyAgent, HttpsProxyAgent } = require('hpagent');
 const url = require('url');
-const GA4 = require('./GA4');
 
-contextMenu({ showCopyImage: false, showCopyImageAddress: false, showInspectElement: false, showServices: false });
+let dateFormat;
+let got;
+let contextMenu;
+
+async function initESMDeps() {
+  dateFormat = (await import('dateformat')).default;
+  got = (await import('got')).default;
+  contextMenu = (await import('electron-context-menu')).default;
+  contextMenu({ showCopyImage: false, showCopyImageAddress: false, showInspectElement: false, showServices: false });
+  Aria2 = (await import('aria2')).default;
+}
 
 function findFfmpegPath() {
   const { execSync } = require('child_process');
@@ -247,7 +254,8 @@ async function checkUpdate() {
     }
   }
 }
-app.on('ready', () => {
+app.on('ready', async () => {
+  await initESMDeps();
 
   createWindow();
   let iconImg = nativeImage.createFromPath(path.join(__dirname, 'resource', 'icon', 'logo.png'));
@@ -324,7 +332,6 @@ app.on('ready', () => {
       logger.error(error)
     }
   })();
-  GA4.sendEvent('open', { time: dateFormat(new Date(), "yyyy-mm-dd HH:MM:ss") });
   return;
 
   const EMPTY_STRING = '';
@@ -401,8 +408,6 @@ function downloadComplete(e) {
 app.on('window-all-closed', async () => {
 
   console.log('window-all-closed')
-  let HMACCOUNT = nconf.get('HMACCOUNT');
-  HMACCOUNT && await got(`http://hm.baidu.com/hm.gif?cc=1&ck=1&cl=24-bit&ds=1920x1080&vl=977&et=0&ja=0&ln=zh-cn&lo=0&rnd=0&si=300991eff395036b1ba22ae155143ff3&v=1.2.74&lv=1&sn=0&r=0&ww=1920&ct=!!&tt=M3U8Soft-Client`, { headers: { "Referer": referer, "Cookie": "HMACCOUNT=" + HMACCOUNT } });
 
   // 在 macOS 上，除非用户用 Cmd + Q 确定地退出，
   // 否则绝大部分应用及其菜单栏会保持激活。
@@ -450,6 +455,10 @@ ipcMain.on('get-all-videos', function (event, arg) {
 
 ipcMain.on('open-log-dir', function (event, arg) {
   showDirInExploer(path.join(globalConfigDir, 'logs'))
+});
+
+ipcMain.on('open-dev-tools', function (event, arg) {
+  mainWindow.webContents.openDevTools();
 });
 
 ipcMain.on('task-clear', async function (event, object) {
@@ -848,8 +857,6 @@ async function startDownload(object, iidx) {
 
   logger.info(dir);
 
-  GA4.sendEvent('download', { time: dateFormat(new Date(), "yyyy-mm-dd HH:MM:ss") });
-
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
   }
@@ -1002,7 +1009,7 @@ async function startDownload(object, iidx) {
             let index_path = path.join(dir, 'index.txt');
             fs.existsSync(index_path) && fs.unlinkSync(index_path);
             fileSegments.forEach(item => fs.existsSync(item) && fs.unlinkSync(item));
-            fs.rmdirSync(dir);
+            fs.rmSync(dir, { recursive: true, force: true });
           }
           fs.writeFileSync(globalConfigVideoPath, JSON.stringify(configVideos));
         })
@@ -1464,7 +1471,6 @@ ipcMain.on('open-select-ts-dir', function (event, arg) {
 
 ipcMain.on('start-merge-ts', async function (event, task) {
   if (!task) return;
-  GA4.sendEvent('video_merge', { time: dateFormat(new Date(), "yyyy-mm-dd HH:MM:ss") });
   let name = task.name ? task.name : (new Date().getTime() + '');
 
   let dir = path.join(globalConfigSaveVideoDir, name);

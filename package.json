@@ -1,13 +1,13 @@
 {
   "name": "m3u8-downloader",
   "productName": "M3U8-Downloader",
-  "version": "2.0.8",
+  "version": "2.1.0",
   "description": "M3U8-Downloader，用于下载主流网站的视频和直播。",
   "main": "main.js",
   "dependencies": {
     "aria2": "^4.1.0",
     "async": "^3.2.0",
-    "call-bind-apply-helpers": "1.0.0",
+    "call-bind-apply-helpers": "1.0.2",
     "crypto-js": "^4.0.0",
     "dateformat": "^3.0.3",
     "download": "^8.0.0",
@@ -30,7 +30,7 @@
     "electron-builder": "^25.1.8"
   },
   "scripts": {
-    "start": "electron .",
+    "start": "ELECTRON_DISABLE_SANDBOX=1 electron .",
     "pack-mac": "electron-builder --mac --publish never",
     "pack-win": "electron-builder --win --publish never",
     "postinstall": "electron-builder install-app-deps",
@@ -134,7 +134,6 @@
         "resource/aria2/linux/aria2c"
       ],
       "target": [
-        "AppImage",
         "deb"
       ],
       "maintainer": "heisir <heisir21@163.com>",

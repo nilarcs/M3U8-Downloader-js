@@ -10,29 +10,6 @@
     />
     <link rel="stylesheet" href="resource/css/start.css" />
   </head>
-  <!-- Google tag (gtag.js) -->
-  <script
-    async
-    src="https://www.googletagmanager.com/gtag/js?id=G-23VH4CNT3L"
-  ></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag() {
-      dataLayer.push(arguments);
-    }
-    gtag("js", new Date());
-
-    gtag("config", "G-23VH4CNT3L");
-  </script>
-  <script>
-    var _hmt = _hmt || [];
-    (function () {
-      var hm = document.createElement("script");
-      hm.src = "https://hm.baidu.com/hm.js?300991eff395036b1ba22ae155143ff3";
-      var s = document.getElementsByTagName("script")[0];
-      s.parentNode.insertBefore(hm, s);
-    })();
-  </script>
   <body class="heisir">
     <div id="app">
       <template>
@@ -45,43 +22,11 @@
             </el-row>
 
             <div class="systemTool">
-              <el-dropdown trigger="click">
-                <span class="el-dropdown-link">关于</span>
-                <el-dropdown-menu slot="dropdown">
-                  <el-dropdown-item icon="el-icon-link">
-                    <a
-                      class="mylink"
-                      href="https://tools.heisir.cn/HLSDownload/"
-                      v-on:click.stop.prevent="clickAClick"
-                      >官网</a
-                    >
-                  </el-dropdown-item>
-                  <el-dropdown-item icon="el-icon-link">
-                    <a
-                      class="mylink"
-                      href="https://github.com/HeiSir2014/M3U8-Downloader"
-                      v-on:click.stop.prevent="clickAClick"
-                      >开放源码</a
-                    >
-                  </el-dropdown-item>
-                  <el-dropdown-item icon="el-icon-connection">
-                    <a
-                      class="mylink"
-                      href="https://jq.qq.com/?_wv=1027&k=nhFrZBS0"
-                      v-on:click.stop.prevent="clickAClick"
-                      >点击加群</a
-                    >
-                  </el-dropdown-item>
-                  <el-dropdown-item icon="el-icon-connection">
-                    <a
-                      class="mylink"
-                      href="#"
-                      v-on:click.stop.prevent="clickStartHookUrl"
-                      >资源嗅探</a
-                    >
-                  </el-dropdown-item>
-                </el-dropdown-menu>
-              </el-dropdown>
+              <el-button
+                class="button"
+                v-on:click="clickOpenDevTools"
+                icon="el-icon-suitcase"
+              ></el-button>
               <el-button
                 class="button"
                 icon="el-icon-setting"
